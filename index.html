@@ -85,25 +85,32 @@ textarea{min-height:64px;resize:vertical}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .note{color:var(--muted);font-size:14px;margin:0}
 .err{color:var(--bad);font-size:14px;margin:0}
-.list{display:flex;flex-direction:column;gap:12px}
-.card{border-radius:26px;padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px}
-.head{display:flex;gap:12px;align-items:flex-start}
-.title{font:600 17px/1.25 var(--fd);margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}
-.meta{margin:3px 0 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
-.st{--c:var(--idle);font-size:12.5px;font-weight:600;color:var(--c);white-space:nowrap;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent)}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{border-radius:22px;padding:12px 12px 10px 14px;display:flex;flex-direction:column;gap:8px}
+.head{display:flex;gap:10px;align-items:center}
+.title{font:600 16px/1.25 var(--fd);margin:0;letter-spacing:-.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{--c:var(--idle);font-size:12px;font-weight:600;color:var(--c);white-space:nowrap;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent)}
 [data-e="camino"]{--c:var(--info)} [data-e="reparto"],[data-e="recogida"]{--c:var(--warn)}
 [data-e="entregado"]{--c:var(--ok)} [data-e="incidencia"]{--c:var(--bad)}
-.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.k{display:block;font-size:12px;color:var(--muted)}
-.v{display:block;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.v.trk{font-family:var(--mono);font-size:13px}
-.v.soon{color:var(--accent)}
-.notes{margin:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
-.foot{display:flex;gap:8px;align-items:center}
+.line{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);min-width:0}
+.line .shop{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line .when{font-weight:600;color:var(--fg);white-space:nowrap}
+.line .when.soon{color:var(--accent)}
+.slogo{width:18px;height:18px;border-radius:5px;flex:none;object-fit:contain;background:#fff;box-shadow:0 0 0 .5px var(--hair)}
+.foot{display:flex;gap:6px;align-items:center;min-width:0}
+.foot .pillbtn{padding:7px 12px;font-size:13.5px}
+.foot .icon{width:32px;height:32px}
+.foot .icon svg{width:15px;height:15px}
+.trkline{flex:1;min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+.trkline b{font-family:var(--mono);font-weight:500;font-size:12px}
 .sp{flex:1}
-.more{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--hair);padding-top:12px}
-.more select{width:auto;padding:8px 10px;font-size:14px;border-radius:999px}
-.more .pillbtn{background:var(--glass-strong);box-shadow:var(--hi)}
+.more{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--hair);padding-top:10px}
+.det{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:13px;margin:0}
+.det dt{color:var(--muted)} .det dd{margin:0;overflow-wrap:anywhere}
+.det dd.trk{font-family:var(--mono);font-size:12.5px}
+.acts2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.more select{width:auto;padding:7px 10px;font-size:14px;border-radius:999px}
+.more .pillbtn{background:var(--glass-strong);box-shadow:var(--hi);padding:7px 12px;font-size:13.5px}
 .empty{text-align:center;color:var(--muted);padding:36px 16px;border-radius:26px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:20}
 .login{max-width:420px;margin:10vh auto 0;width:100%;display:flex;flex-direction:column;gap:14px}
@@ -185,6 +192,7 @@ const ESTADOS = {
   pendiente:{t:"Pendiente de envío"}, camino:{t:"En camino"}, recogida:{t:"En punto de recogida"},
   reparto:{t:"En reparto"}, incidencia:{t:"Incidencia"}, entregado:{t:"Entregado"},
 };
+const CORTO = {pendiente:"Pendiente", recogida:"Para recoger"};
 const ORDEN = {reparto:0, incidencia:1, recogida:2, camino:3, pendiente:4, entregado:5};
 const PARCELS = n => "https://parcelsapp.com/es/tracking/" + encodeURIComponent(n);
 const TYP = "https://www.trackyourparcel.eu/";
@@ -211,6 +219,12 @@ const TIENDAS = [
   [/album/i, () => "https://www.gtavi-thealbum.com/account"],
 ];
 
+const LOGOS = [
+  [/amazon/i,"amazon"],[/aliexpress/i,"aliexpress"],[/braun/i,"braun"],[/album/i,"album"],[/newsstand/i,"newsstand"],
+  [/fnac/i,"fnac"],[/magazines ?direct|mymagazine/i,"magazinesdirect"],[/unique/i,"unique"],[/kd ?presse/i,"kdpresse"],
+  [/cdiscount/i,"cdiscount"],[/^ctt/i,"ctt"],
+];
+const logoFor = t => { const m = t && LOGOS.find(([re]) => re.test(t)); return m ? "tiendas/" + m[1] + ".png" : null; };
 const $ = id => document.getElementById(id);
 let envios = [], filtro = "activos", editId = null, confirmDel = null, signup = false, abierto = null;
 const IC = {
@@ -307,10 +321,10 @@ function fechaTxt(iso){
   const hoy = new Date(); hoy.setHours(12,0,0,0);
   const dias = Math.round((d - hoy) / 864e5);
   const f = d.toLocaleDateString("es-ES", {day:"numeric", month:"short"});
-  if (dias === 0) return {t:"Hoy, " + f, soon:true};
-  if (dias === 1) return {t:"Mañana, " + f, soon:true};
-  if (dias > 1 && dias < 7) return {t: d.toLocaleDateString("es-ES",{weekday:"long"}) + ", " + f};
-  if (dias < 0) return {t: f + " (hace " + (-dias) + " d)"};
+  if (dias === 0) return {t:"Hoy", soon:true};
+  if (dias === 1) return {t:"Mañana", soon:true};
+  if (dias > 1 && dias < 7) return {t: d.toLocaleDateString("es-ES",{weekday:"short"}).replace(".","") + " " + f};
+  if (dias < 0) return {t: f};
   return {t:f};
 }
 function linkFor(e){
@@ -328,39 +342,44 @@ function render(){
   const activos = envios.filter(e => e.estado !== "entregado"), entregados = envios.filter(e => e.estado === "entregado");
   $("c-activos").textContent = activos.length; $("c-entregado").textContent = entregados.length; $("c-todos").textContent = envios.length;
   const pronto = activos.filter(e => e.estado === "reparto" || fechaTxt(e.fecha)?.soon).length;
-  $("summary").textContent = envios.length ? `${activos.length} por llegar` + (pronto ? ` · ${pronto} hoy o mañana` : "") + ` · ${entregados.length} entregados` : "Todavía no hay envíos.";
+  $("summary").textContent = envios.length ? `${activos.length} por llegar` + (pronto ? ` · ${pronto} hoy o mañana` : "") : "Todavía no hay envíos.";
   const lista = (filtro === "activos" ? activos : filtro === "entregado" ? entregados : envios.slice())
     .sort((a,b) => (ORDEN[a.estado] ?? 9) - (ORDEN[b.estado] ?? 9) || (a.fecha || "9999").localeCompare(b.fecha || "9999") || (a.articulo||"").localeCompare(b.articulo||""));
   if (!lista.length){ $("list").innerHTML = `<div class="empty glass">${envios.length ? "No hay envíos en esta vista." : "Aquí aparecerán tus envíos."}</div>`; return; }
   $("list").innerHTML = lista.map(e => {
     const f = fechaTxt(e.fecha), url = linkFor(e), purl = pedidoLink(e), est = ESTADOS[e.estado] ? e.estado : "camino";
-    const meta = [e.tienda, e.pedido ? "Pedido " + e.pedido : null].filter(Boolean).join(" · ");
+    const shop = e.tienda || e.courier || "";
+    const logo = logoFor(e.tienda) || (!e.tienda ? logoFor(e.courier) : null);
     const parcels = e.tracking && url !== PARCELS(e.tracking) ? PARCELS(e.tracking) : null;
     const main = url ? `<a class="btn pillbtn primary" href="${esc(url)}" target="_blank" rel="noopener">Seguir ${IC.go}</a>`
                : purl ? `<a class="btn pillbtn glass" href="${esc(purl)}" target="_blank" rel="noopener">Ver pedido ${IC.go}</a>` : "";
     const open = abierto === e.id;
+    const det = [
+      e.articuloCompleto && e.articuloCompleto !== e.articulo ? ["Artículo", esc(e.articuloCompleto)] : null,
+      e.courier ? ["Transportista", esc(e.courier)] : null,
+      e.tracking ? ["Seguimiento", esc(e.tracking), "trk"] : null,
+      e.pedido ? ["Pedido", esc(e.pedido), "trk"] : null,
+      e.notas ? ["Notas", esc(e.notas)] : null,
+    ].filter(Boolean);
     return `<article class="card glass" data-e="${est}" data-id="${esc(e.id)}">
-      <div class="head"><div style="flex:1;min-width:0"><h3 class="title">${esc(e.articulo)}</h3>${meta ? `<p class="meta">${esc(meta)}</p>` : ""}</div>
-        <span class="st" data-e="${est}">${ESTADOS[est].t}</span></div>
-      <div class="kv">
-        <div><span class="k">Transportista</span><span class="v">${esc(e.courier || "—")}</span></div>
-        <div><span class="k">Seguimiento</span><span class="v trk">${e.tracking ? esc(e.tracking) : "—"}</span></div>
-        <div><span class="k">Llegada</span><span class="v ${f?.soon ? "soon" : ""}">${f ? esc(f.t) : "—"}</span></div>
-      </div>
-      ${e.notas ? `<p class="notes">${esc(e.notas)}</p>` : ""}
+      <div class="head"><h3 class="title" title="${esc(e.articuloCompleto || e.articulo)}">${esc(e.articulo)}</h3><span class="st" data-e="${est}">${CORTO[est] || ESTADOS[est].t}</span></div>
+      <div class="line">${logo ? `<img class="slogo" src="${logo}" alt="" loading="lazy">` : ""}<span class="shop">${esc(shop)}</span>${f ? `<span class="when ${f.soon ? "soon" : ""}">${esc(f.t)}</span>` : ""}</div>
       <div class="foot">
         ${main}
         ${e.tracking ? `<button class="icon glass" type="button" data-act="copy" aria-label="Copiar nº de seguimiento">${IC.copy}</button>` : ""}
-        <span class="sp"></span>
+        <span class="trkline">${e.tracking && e.tienda ? `${esc(e.courier || "")} <b>${esc(e.tracking)}</b>` : ""}</span>
         <button class="icon glass" type="button" data-act="more" aria-label="Más opciones" aria-expanded="${open}">${IC.more}</button>
       </div>
       ${open ? `<div class="more">
+        ${det.length ? `<dl class="det">${det.map(([k,v,c]) => `<dt>${k}</dt><dd class="${c || ""}">${v}</dd>`).join("")}</dl>` : ""}
+        <div class="acts2">
         ${parcels ? `<a class="btn pillbtn" href="${esc(parcels)}" target="_blank" rel="noopener">Parcelsapp ${IC.go}</a>` : ""}
         ${purl && url ? `<a class="btn pillbtn" href="${esc(purl)}" target="_blank" rel="noopener">Gestionar pedido ${IC.go}</a>` : ""}
         <select aria-label="Cambiar estado" data-act="estado">${Object.entries(ESTADOS).map(([k,v]) => `<option value="${k}" ${k===est?"selected":""}>${v.t}</option>`).join("")}</select>
         <button class="pillbtn" type="button" data-act="edit">Editar</button>
         ${confirmDel === e.id ? `<button class="pillbtn danger" type="button" data-act="del-yes">Sí, borrar</button><button class="pillbtn" type="button" data-act="del-no">No</button>`
                               : `<button class="pillbtn danger" type="button" data-act="del">Borrar</button>`}
+        </div>
       </div>` : ""}
     </article>`;
   }).join("");
