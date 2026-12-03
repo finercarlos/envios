@@ -13,30 +13,44 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>try{const t=localStorage.getItem("envios-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{
   --f:-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --fd:-apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
   --mono:ui-monospace, "SF Mono", Menlo, monospace;
   --accent:#E8622C; --on-accent:#ffffff;
-  --fg:#111318; --muted:rgba(17,19,24,.55); --hair:rgba(17,19,24,.08);
+  --fg:#111318; --muted:rgba(17,19,24,.6); --hair:rgba(17,19,24,.08);
   --glass:rgba(255,255,255,.55); --glass-strong:rgba(255,255,255,.78); --field:rgba(255,255,255,.6);
   --glass-edge:rgba(255,255,255,.75); --glass-shadow:0 10px 30px rgba(20,25,40,.10), 0 1px 2px rgba(20,25,40,.06);
   --hi:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.25);
   --bg:#eef0f4;
-  --b1:rgba(255,140,90,.55); --b2:rgba(255,196,120,.45); --b3:rgba(120,170,255,.35); --b4:rgba(255,120,160,.30);
+  --b1:rgba(255,140,90,.55); --b2:rgba(255,196,120,.42); --b3:rgba(175,185,200,.40); --b4:rgba(255,130,110,.28);
+  --press-shadow:0 2px 8px rgba(0,0,0,.08); --logo-bg:#ffffff; color-scheme:light;
   --ok:#1f9d5c; --warn:#d98a00; --bad:#e0443a; --info:#2f6bff; --idle:#8a8f99;
 }
-@media (prefers-color-scheme: dark){:root{
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --accent:#ff7a45; --on-accent:#ffffff;
-  --fg:#f3f4f7; --muted:rgba(243,244,247,.55); --hair:rgba(255,255,255,.08);
+  --fg:#f3f4f7; --muted:rgba(243,244,247,.58); --hair:rgba(255,255,255,.08);
   --glass:rgba(40,42,50,.45); --glass-strong:rgba(60,62,72,.7); --field:rgba(0,0,0,.25);
   --glass-edge:rgba(255,255,255,.14); --glass-shadow:0 10px 30px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.3);
   --hi:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(255,255,255,.03);
-  --bg:#07080b;
-  --b1:rgba(232,98,44,.45); --b2:rgba(160,80,255,.25); --b3:rgba(40,110,255,.30); --b4:rgba(255,90,120,.22);
+  --press-shadow:0 2px 8px rgba(0,0,0,.3); --logo-bg:#ffffff;
+  --bg:#08090b;
+  --b1:rgba(232,98,44,.42); --b2:rgba(255,170,80,.16); --b3:rgba(120,130,150,.16); --b4:rgba(200,60,50,.22);
   --ok:#4fd88f; --warn:#ffbf47; --bad:#ff6b62; --info:#7ea4ff; --idle:#9aa0aa;
-  color-scheme:dark}}
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --accent:#ff7a45; --on-accent:#ffffff;
+  --fg:#f3f4f7; --muted:rgba(243,244,247,.58); --hair:rgba(255,255,255,.08);
+  --glass:rgba(40,42,50,.45); --glass-strong:rgba(60,62,72,.7); --field:rgba(0,0,0,.25);
+  --glass-edge:rgba(255,255,255,.14); --glass-shadow:0 10px 30px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.3);
+  --hi:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(255,255,255,.03);
+  --press-shadow:0 2px 8px rgba(0,0,0,.3); --logo-bg:#ffffff;
+  --bg:#08090b;
+  --b1:rgba(232,98,44,.42); --b2:rgba(255,170,80,.16); --b3:rgba(120,130,150,.16); --b4:rgba(200,60,50,.22);
+  --ok:#4fd88f; --warn:#ffbf47; --bad:#ff6b62; --info:#7ea4ff; --idle:#9aa0aa;
+  color-scheme:dark;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:var(--bg)}
@@ -54,7 +68,10 @@ body{font-family:var(--f);color:var(--fg);min-height:100vh;font-size:16px;line-h
 button,.btn{font:600 15px var(--f);color:var(--fg);border:0;background:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2}
 button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button:disabled{opacity:.55}
-button:active,.btn:active{transform:scale(.97)}
+button,.btn{transition:transform .16s cubic-bezier(.2,.8,.2,1),opacity .16s}
+@media (hover:hover){button:hover,.btn:hover{transform:translateY(-1px)}}
+button:active,.btn:active{transform:scale(.96)}
+.top .acts{display:flex;gap:8px}
 svg{flex:none}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:6px 4px 0}
 h1{font:700 36px/1.05 var(--fd);letter-spacing:-.025em;margin:0}
@@ -70,7 +87,7 @@ h1{font:700 36px/1.05 var(--fd);letter-spacing:-.025em;margin:0}
 .chips{display:flex;gap:2px}
 .chip{padding:9px 12px;border-radius:999px;font-size:14px;color:var(--muted);white-space:nowrap}
 .chip b{font-weight:600;opacity:.6;margin-left:4px;font-variant-numeric:tabular-nums}
-.chip[aria-pressed="true"]{background:var(--glass-strong);color:var(--fg);box-shadow:var(--hi),0 2px 8px rgba(0,0,0,.08)}
+.chip[aria-pressed="true"]{background:var(--glass-strong);color:var(--fg);box-shadow:var(--hi),var(--press-shadow)}
 .fab{width:48px;height:48px;border-radius:50%;flex:none;background:var(--accent);color:var(--on-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px color-mix(in srgb,var(--accent) 40%,transparent)}
 .fab svg{width:22px;height:22px}
 @media (max-width:400px){.chip{padding:8px 9px;font-size:13px}.chip b{margin-left:3px}.fab{width:44px;height:44px}.tabbar{gap:4px;padding:5px}}
@@ -96,7 +113,7 @@ textarea{min-height:64px;resize:vertical}
 .line .shop{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .line .when{font-weight:600;color:var(--fg);white-space:nowrap}
 .line .when.soon{color:var(--accent)}
-.slogo{width:18px;height:18px;border-radius:5px;flex:none;object-fit:contain;background:#fff;box-shadow:0 0 0 .5px var(--hair)}
+.slogo{width:18px;height:18px;border-radius:5px;flex:none;object-fit:contain;background:var(--logo-bg);box-shadow:0 0 0 .5px var(--hair)}
 .foot{display:flex;gap:6px;align-items:center;min-width:0}
 .foot .pillbtn{padding:7px 12px;font-size:13.5px}
 .foot .icon{width:32px;height:32px}
@@ -142,7 +159,10 @@ textarea{min-height:64px;resize:vertical}
     <div class="wrap" style="padding:0">
       <div class="top">
         <div><h1>envíos</h1><p class="sub" id="summary">Cargando…</p></div>
-        <button class="round glass" id="btnReload" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+        <div class="acts">
+          <button class="round glass" id="btnTheme" type="button" aria-label="Tema: automático"></button>
+          <button class="round glass" id="btnReload" type="button" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+        </div>
       </div>
 
       <form class="panel glass" id="form" hidden novalidate>
@@ -236,6 +256,25 @@ const IC = {
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const httpsOk = u => /^https:\/\//i.test(u || "");
 function toast(m){ const t=document.createElement("div"); t.className="toast glass"; t.textContent=m; document.body.append(t); setTimeout(()=>t.remove(),2200); }
+
+
+// ---------- tema ----------
+const TEMAS = ["auto","light","dark"], TXT = {auto:"automático", light:"claro", dark:"oscuro"};
+const TICON = {
+  auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+  light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+  dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+};
+let tema = "auto"; try { tema = localStorage.getItem("envios-tema") || "auto"; } catch {}
+function aplicarTema(){
+  if (tema === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = tema;
+  const oscuro = tema === "dark" || (tema === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = oscuro ? "#08090b" : "#eef0f4"; m.removeAttribute("media"); });
+  const b = $("btnTheme"); b.innerHTML = TICON[tema]; b.setAttribute("aria-label", "Tema: " + TXT[tema]); b.title = "Tema: " + TXT[tema];
+}
+$("btnTheme").onclick = () => { tema = TEMAS[(TEMAS.indexOf(tema) + 1) % 3]; try { localStorage.setItem("envios-tema", tema); } catch {} aplicarTema(); toast("Tema " + TXT[tema]); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", aplicarTema);
+aplicarTema();
 
 // ---------- sesión ----------
 function show(logged){ $("loginView").hidden = logged; $("appView").hidden = !logged; if (logged) cargar(); }
@@ -342,7 +381,7 @@ function render(){
   const activos = envios.filter(e => e.estado !== "entregado"), entregados = envios.filter(e => e.estado === "entregado");
   $("c-activos").textContent = activos.length; $("c-entregado").textContent = entregados.length; $("c-todos").textContent = envios.length;
   const pronto = activos.filter(e => e.estado === "reparto" || fechaTxt(e.fecha)?.soon).length;
-  $("summary").textContent = envios.length ? `${activos.length} por llegar` + (pronto ? ` · ${pronto} hoy o mañana` : "") : "Todavía no hay envíos.";
+  $("summary").textContent = envios.length ? `${activos.length} por llegar` + (pronto ? `, ${pronto} ${pronto === 1 ? "llega" : "llegan"} hoy o mañana` : "") : "Todavía no hay envíos.";
   const lista = (filtro === "activos" ? activos : filtro === "entregado" ? entregados : envios.slice())
     .sort((a,b) => (ORDEN[a.estado] ?? 9) - (ORDEN[b.estado] ?? 9) || (a.fecha || "9999").localeCompare(b.fecha || "9999") || (a.articulo||"").localeCompare(b.articulo||""));
   if (!lista.length){ $("list").innerHTML = `<div class="empty glass">${envios.length ? "No hay envíos en esta vista." : "Aquí aparecerán tus envíos."}</div>`; return; }
@@ -351,8 +390,8 @@ function render(){
     const shop = e.tienda || e.courier || "";
     const logo = logoFor(e.tienda) || (!e.tienda ? logoFor(e.courier) : null);
     const parcels = e.tracking && url !== PARCELS(e.tracking) ? PARCELS(e.tracking) : null;
-    const main = url ? `<a class="btn pillbtn primary" href="${esc(url)}" target="_blank" rel="noopener">Seguir ${IC.go}</a>`
-               : purl ? `<a class="btn pillbtn glass" href="${esc(purl)}" target="_blank" rel="noopener">Ver pedido ${IC.go}</a>` : "";
+    const main = url ? `<a class="btn pillbtn primary" href="${esc(url)}" target="_blank" rel="noopener">Seguir</a>`
+               : purl ? `<a class="btn pillbtn glass" href="${esc(purl)}" target="_blank" rel="noopener">Ver pedido</a>` : "";
     const open = abierto === e.id;
     const det = [
       e.articuloCompleto && e.articuloCompleto !== e.articulo ? ["Artículo", esc(e.articuloCompleto)] : null,
@@ -373,8 +412,8 @@ function render(){
       ${open ? `<div class="more">
         ${det.length ? `<dl class="det">${det.map(([k,v,c]) => `<dt>${k}</dt><dd class="${c || ""}">${v}</dd>`).join("")}</dl>` : ""}
         <div class="acts2">
-        ${parcels ? `<a class="btn pillbtn" href="${esc(parcels)}" target="_blank" rel="noopener">Parcelsapp ${IC.go}</a>` : ""}
-        ${purl && url ? `<a class="btn pillbtn" href="${esc(purl)}" target="_blank" rel="noopener">Gestionar pedido ${IC.go}</a>` : ""}
+        ${parcels ? `<a class="btn pillbtn" href="${esc(parcels)}" target="_blank" rel="noopener">Parcelsapp</a>` : ""}
+        ${purl && url ? `<a class="btn pillbtn" href="${esc(purl)}" target="_blank" rel="noopener">Gestionar pedido</a>` : ""}
         <select aria-label="Cambiar estado" data-act="estado">${Object.entries(ESTADOS).map(([k,v]) => `<option value="${k}" ${k===est?"selected":""}>${v.t}</option>`).join("")}</select>
         <button class="pillbtn" type="button" data-act="edit">Editar</button>
         ${confirmDel === e.id ? `<button class="pillbtn danger" type="button" data-act="del-yes">Sí, borrar</button><button class="pillbtn" type="button" data-act="del-no">No</button>`
