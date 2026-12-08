@@ -150,7 +150,6 @@ textarea{min-height:64px;resize:vertical}
       <p class="note" id="loginMsg" hidden></p>
       <div class="row">
         <button class="pillbtn primary" type="submit" id="btnLogin">Entrar</button>
-        <button class="pillbtn" type="button" id="btnToggle">Crear cuenta</button>
       </div>
     </form>
   </section>
@@ -246,7 +245,7 @@ const LOGOS = [
 ];
 const logoFor = t => { const m = t && LOGOS.find(([re]) => re.test(t)); return m ? "tiendas/" + m[1] + ".png" : null; };
 const $ = id => document.getElementById(id);
-let envios = [], filtro = "activos", editId = null, confirmDel = null, signup = false, abierto = null;
+let envios = [], filtro = "activos", editId = null, confirmDel = null, abierto = null;
 const IC = {
   go:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>',
   copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',
@@ -278,14 +277,6 @@ aplicarTema();
 
 // ---------- sesión ----------
 function show(logged){ $("loginView").hidden = logged; $("appView").hidden = !logged; if (logged) cargar(); }
-$("btnToggle").onclick = () => {
-  signup = !signup;
-  $("loginTitle").textContent = signup ? "Crea tu cuenta" : "Entra en envíos";
-  $("btnLogin").textContent = signup ? "Crear cuenta" : "Entrar";
-  $("btnToggle").textContent = signup ? "Ya tengo cuenta" : "Crear cuenta";
-  $("l-pass").autocomplete = signup ? "new-password" : "current-password";
-  $("loginErr").hidden = true; $("loginMsg").hidden = true;
-};
 $("loginForm").addEventListener("submit", async ev => {
   ev.preventDefault();
   const email = $("l-email").value.trim(), password = $("l-pass").value;
@@ -293,14 +284,8 @@ $("loginForm").addEventListener("submit", async ev => {
   if (!email || password.length < 8){ err.textContent = "Escribe tu email y una contraseña de al menos 8 caracteres."; err.hidden = false; return; }
   $("btnLogin").disabled = true;
   try {
-    if (signup){
-      const {data, error} = await sb.auth.signUp({email, password});
-      if (error) throw error;
-      if (!data.session){ $("loginMsg").textContent = "Cuenta creada. Confírmala con el enlace que te llega por email (o pídeselo a Claude) y luego entra."; $("loginMsg").hidden = false; $("btnToggle").click(); $("loginMsg").hidden = false; }
-    } else {
-      const {error} = await sb.auth.signInWithPassword({email, password});
-      if (error) throw error;
-    }
+    const {error} = await sb.auth.signInWithPassword({email, password});
+    if (error) throw error;
   } catch (e) {
     const m = String(e?.message || "");
     err.textContent = /confirm/i.test(m) ? "Tu email aún no está confirmado." : /invalid/i.test(m) ? "Email o contraseña incorrectos." : "No se ha podido entrar: " + m;
