@@ -128,8 +128,20 @@ textarea{min-height:64px;resize:vertical}
 .acts2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .more select{width:auto;padding:7px 10px;font-size:14px;border-radius:999px}
 .more .pillbtn{background:var(--glass-strong);box-shadow:var(--hi);padding:7px 12px;font-size:13.5px}
+/* Línea de tiempo del envío: pedido → en camino → reparto/recogida → entregado */
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:2px 0 0;padding-top:2px}
+.steps::before,.steps .fill{content:"";position:absolute;left:12.5%;width:75%;top:6px;height:3px;border-radius:3px}
+.steps::before{background:var(--hair)}
+.steps .fill{background:var(--c);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.steps span{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--muted);white-space:nowrap;min-width:0}
+.steps span::before{content:"";width:9px;height:9px;margin-top:3px;border-radius:50%;background:color-mix(in srgb,var(--fg) 18%,transparent)}
+.steps span.done::before{background:var(--c)}
+.steps span.now{color:var(--fg);font-weight:600}
+.steps span.now::before{width:13px;height:13px;margin-top:1px;background:var(--c);animation:latido 2s ease-out infinite}
+@keyframes latido{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 50%,transparent)}70%,100%{box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.steps span.now::before{animation:none}}
 .empty{text-align:center;color:var(--muted);padding:36px 16px;border-radius:26px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:20}
+.toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100vw - 32px);bottom:calc(90px + env(safe-area-inset-bottom));padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;z-index:20}
 .login{max-width:420px;margin:10vh auto 0;width:100%;display:flex;flex-direction:column;gap:14px}
 .logo{width:72px;height:72px;border-radius:18px;display:block;box-shadow:var(--glass-shadow)}
 .logout{color:var(--muted);font-size:14px;padding:8px}
@@ -254,7 +266,7 @@ const IC = {
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const httpsOk = u => /^https:\/\//i.test(u || "");
-function toast(m){ const t=document.createElement("div"); t.className="toast glass"; t.textContent=m; document.body.append(t); setTimeout(()=>t.remove(),2200); }
+function toast(m){ const t=document.createElement("div"); t.className="toast glass"; t.textContent=m; document.body.append(t); FX.pop(t); setTimeout(()=>t.remove(),2200); }
 
 
 // ---------- tema ----------
@@ -362,7 +374,43 @@ function pedidoLink(e){
   if (httpsOk(e.pedidoUrl)) return e.pedidoUrl;
   const t = TIENDAS.find(([re]) => re.test(e.tienda || "")); return t ? t[1](e) : null;
 }
+// Movimiento con Motion (motion.dev). Si no carga o se pide reducir movimiento, todo funciona igual sin animar.
+const FX = (() => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let M = null; import("https://cdn.jsdelivr.net/npm/motion@15.0.2/+esm").then(m => { M = m; }).catch(() => {});
+  const on = () => !!M && !reduced.matches;
+  const clear = el => requestAnimationFrame(() => { el.style.transform = ""; el.style.opacity = ""; });
+  const run = (el, kf, o) => { try { const a = M.animate(el, kf, {type:"spring", bounce:.3, duration:.55, ...o}); Promise.resolve(a.finished || a).then(() => clear(el), () => {}); } catch {} };
+  const pasoPrev = new Map();
+  return {
+    // Antes de redibujar: dónde estaba cada tarjeta.
+    snap(list){ const m = new Map(); if (on()) list.querySelectorAll(".card[data-id]").forEach(c => m.set(c.dataset.id, c.getBoundingClientRect().top)); return m; },
+    // Después: cada tarjeta se desliza desde su sitio anterior; las nuevas aparecen con un pop.
+    flip(list, before){
+      const cards = [...list.querySelectorAll(".card[data-id]")];
+      cards.forEach(c => {
+        const fill = c.querySelector(".steps .fill"), p = fill ? +c.querySelector(".steps").style.getPropertyValue("--p") : null;
+        const prev = pasoPrev.get(c.dataset.id); if (p != null) pasoPrev.set(c.dataset.id, p);
+        if (!on()) return;
+        if (fill && prev !== p) run(fill, {scaleX:[prev ?? 0, p]}, {bounce:.15, duration:.9});
+        if (!before.size) return;
+        const top = before.get(c.dataset.id);
+        if (top == null) run(c, {opacity:[0,1], scale:[.96,1]}, {bounce:.4});
+        else { const dy = top - c.getBoundingClientRect().top; if (Math.abs(dy) > 1) run(c, {y:[dy,0]}, {bounce:.25}); }
+      });
+    },
+    pop(el){ if (on()) run(el, {opacity:[0,1], y:[14,0], scale:[.92,1]}, {bounce:.45}); },
+  };
+})();
+// Paso del envío en la línea de tiempo (las incidencias se quedan en el paso en que estaban: «En camino»).
+const PASO = {pendiente:0, camino:1, incidencia:1, recogida:2, reparto:2, entregado:3};
+function pasos(est){
+  if (est === "entregado") return "";
+  const n = PASO[est] ?? 1, et = ["Pedido", "En camino", est === "recogida" ? "Para recoger" : "Reparto", "Entregado"];
+  return `<div class="steps" style="--p:${n/3}">${'<i class="fill"></i>'}${et.map((t,i) => `<span class="${i < n ? "done" : i === n ? "now" : ""}">${t}</span>`).join("")}</div>`;
+}
 function render(){
+  const antes = FX.snap($("list"));
   const activos = envios.filter(e => e.estado !== "entregado"), entregados = envios.filter(e => e.estado === "entregado");
   $("c-activos").textContent = activos.length; $("c-entregado").textContent = entregados.length; $("c-todos").textContent = envios.length;
   const pronto = activos.filter(e => e.estado === "reparto" || fechaTxt(e.fecha)?.soon).length;
@@ -388,6 +436,7 @@ function render(){
     return `<article class="card glass" data-e="${est}" data-id="${esc(e.id)}">
       <div class="head"><h3 class="title" title="${esc(e.articuloCompleto || e.articulo)}">${esc(e.articulo)}</h3><span class="st" data-e="${est}">${CORTO[est] || ESTADOS[est].t}</span></div>
       <div class="line">${logo ? `<img class="slogo" src="${logo}" alt="" loading="lazy">` : ""}<span class="shop">${esc(shop)}</span>${f ? `<span class="when ${f.soon ? "soon" : ""}">${esc(f.t)}</span>` : ""}</div>
+      ${pasos(est)}
       <div class="foot">
         ${main}
         ${e.tracking ? `<button class="icon glass" type="button" data-act="copy" aria-label="Copiar nº de seguimiento">${IC.copy}</button>` : ""}
@@ -407,6 +456,7 @@ function render(){
       </div>` : ""}
     </article>`;
   }).join("");
+  FX.flip($("list"), antes);
 }
 $("list").addEventListener("click", async ev => {
   const b = ev.target.closest("[data-act]"); if (!b || b.tagName === "SELECT") return;
